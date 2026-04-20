@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FLUX Studio — Digitalna Agencija</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070d;
+  --surface:#0f0f1a;
+  --card:#13131f;
+  --border:rgba(255,255,255,0.06);
+  --border-accent:rgba(108,99,255,0.35);
+  --text:#eeeef5;
+  --muted:rgba(238,238,245,0.38);
+  --dim:rgba(238,238,245,0.15);
+  --violet:#6c63ff;
+  --pink:#ff6584;
+  --cyan:#63ffda;
+  --grad:linear-gradient(135deg,#6c63ff,#ff6584);
+  --grad2:linear-gradient(135deg,#63ffda,#6c63ff);
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:'Space Grotesk',sans-serif;
+  background:var(--bg);color:var(--text);
+  overflow-x:hidden;cursor:none;
+}
+
+/* ── CURSOR ── */
+#cDot{
+  position:fixed;width:8px;height:8px;
+  background:var(--violet);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,background .2s;
+  mix-blend-mode:screen;
+}
+#cRing{
+  position:fixed;width:44px;height:44px;
+  border:1px solid rgba(108,99,255,0.45);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:all .14s ease;
+}
+#cRing.big{width:70px;height:70px;background:rgba(108,99,255,0.06);border-color:var(--violet)}
+#cRing.text-mode{width:100px;height:100px;background:rgba(108,99,255,0.05);border-color:rgba(108,99,255,0.3)}
+
+/* ── LOADER ── */
+#loader{
+  position:fixed;inset:0;z-index:9000;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2rem;
+  transition:opacity .8s ease,visibility .8s;
+}
+#loader.out{opacity:0;visibility:hidden;pointer-events:none}
+.ld-logo{
+  font-family:'Space Mono',monospace;font-size:2rem;
+  color:var(--text);letter-spacing:0.1em;
+  animation:ld-in .6s .2s ease both;
+}
+.ld-logo span{
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+}
+@keyframes ld-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ld-bar-track{
+  width:200px;height:1px;background:rgba(255,255,255,0.07);
+  position:relative;overflow:hidden;
+}
+.ld-bar{
+  position:absolute;inset-block:0;left:0;width:0;
+  background:var(--grad);
+  animation:ld-bar 1.4s .4s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes ld-bar{to{width:100%}}
+.ld-num{
+  font-family:'Space Mono',monospace;font-size:.7rem;
+  color:var(--muted);letter-spacing:.2em;
+  animation:ld-in .6s .5s ease both;
+}
+
+/* ── NOISE OVERLAY ── */
+.noise{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:2rem 5rem;
+  transition:all .5s cubic-bezier(.4,0,.2,1);
+}
+nav.solid{
+  background:rgba(7,7,13,.88);
+  backdrop-filter:blur(24px);
+  padding:1.1rem 5rem;
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Space Mono',monospace;
+  text-decoration:none;color:var(--text);
+  font-size:1.1rem;letter-spacing:.08em;
+  display:flex;align-items:center;gap:.7rem;
+}
+.nav-logo-mark{
+  width:28px;height:28px;
+  background:var(--grad);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;color:#fff;
+  position:relative;overflow:hidden;
+  transition:transform .3s;
+}
+.nav-logo:hover .nav-logo-mark{transform:rotate(90deg)}
+.nav-logo-mark::after{
+  content:'';position:absolute;inset:0;
+  background:var(--grad2);opacity:0;
+  transition:opacity .3s;
+}
+.nav-logo:hover .nav-logo-mark::after{opacity:1}
+.nav-items{display:flex;align-items:center;gap:2.5rem;list-style:none}
+.nav-items a{
+  text-decoration:none;color:var(--muted);
+  font-size:.82rem;font-weight:500;letter-spacing:.05em;
+  position:relative;transition:color .2s;
+}
+.nav-items a:hover{color:var(--text)}
+.nav-items a::after{
+  content:'';position:absolute;bottom:-4px;left:0;
+  width:0;height:1px;background:var(--violet);
+  transition:width .3s cubic-bezier(.4,0,.2,1);
+}
+.nav-items a:hover::after{width:100%}
+.nav-btn{
+  border:1px solid var(--border-accent) !important;
+  color:var(--violet) !important;
+  padding:.55rem 1.4rem;border-radius:6px;
+  font-weight:600 !important;
+  transition:all .3s !important;
+}
+.nav-btn::after{display:none !important}
+.nav-btn:hover{background:var(--violet) !important;color:#fff !important;border-color:var(--violet) !important}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;padding:9rem 5rem 5rem;
+  position:relative;overflow:hidden;
+}
+
+/* animated gradient orbs */
+.orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  filter:blur(80px);opacity:.18;animation:orb-float 12s ease-in-out infinite alternate;
+}
+.orb1{width:700px;height:700px;background:var(--violet);top:-200px;left:-100px;animation-duration:14s}
+.orb2{width:500px;height:500px;background:var(--pink);bottom:-150px;right:0;animation-duration:18s;animation-delay:-5s;opacity:.12}
+.orb3{width:300px;height:300px;background:var(--cyan);top:40%;right:15%;animation-duration:10s;animation-delay:-3s;opacity:.08}
+@keyframes orb-float{
+  from{transform:translate(0,0) scale(1)}
+  to{transform:translate(40px,-30px) scale(1.08)}
+}
+
+/* grid lines bg */
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(108,99,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(108,99,255,.05) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 70% 80% at 50% 40%,black,transparent);
+}
+
+/* floating code snippet */
+.hero-snippet{
+  position:absolute;right:5rem;top:50%;transform:translateY(-50%);
+  background:rgba(15,15,26,.8);border:1px solid var(--border);
+  border-radius:12px;padding:1.5rem;
+  font-family:'Space Mono',monospace;font-size:.72rem;
+  color:var(--muted);line-height:1.8;width:280px;
+  backdrop-filter:blur(10px);
+  animation:snippet-float 6s ease-in-out infinite alternate;
+  opacity:0;transition:opacity 1s 2.5s;
+}
+.hero-snippet.show{opacity:1}
+@keyframes snippet-float{
+  from{transform:translateY(-50%) rotate(-1deg)}
+  to{transform:translateY(calc(-50% - 12px)) rotate(1deg)}
+}
+.snippet-bar{display:flex;gap:.4rem;margin-bottom:1rem}
+.snippet-bar span{width:10px;height:10px;border-radius:50%}
+.snippet-bar span:nth-child(1){background:#ff5f57}
+.snippet-bar span:nth-child(2){background:#febc2e}
+.snippet-bar span:nth-child(3){background:#28c840}
+.c-kw{color:#c792ea}
+.c-fn{color:#82aaff}
+.c-str{color:#c3e88d}
+.c-cm{color:rgba(238,238,245,.25)}
+
+.hero-content{position:relative;max-width:780px}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:.6rem;
+  border:1px solid rgba(108,99,255,.3);
+  border-radius:20px;padding:.4rem 1rem;
+  font-size:.72rem;font-family:'Space Mono',monospace;
+  color:var(--violet);margin-bottom:3rem;
+  animation:reveal 1s 1.6s ease both;
+  opacity:0;
+}
+.hero-pill::before{
+  content:'';width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink{50%{opacity:.3}}
+.hero-h1{
+  font-size:clamp(3.5rem,8.5vw,7rem);
+  font-weight:700;line-height:.95;letter-spacing:-.04em;
+  margin-bottom:2.5rem;overflow:hidden;
+}
+.h1-line{
+  display:block;opacity:0;transform:translateY(110%);
+}
+.h1-line:nth-child(1){animation:slide-up .9s 1.8s cubic-bezier(.4,0,.2,1) forwards}
+.h1-line:nth-child(2){animation:slide-up .9s 2s cubic-bezier(.4,0,.2,1) forwards}
+.h1-line:nth-child(3){animation:slide-up .9s 2.2s cubic-bezier(.4,0,.2,1) forwards}
+.h1-grad{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+@keyframes slide-up{to{opacity:1;transform:translateY(0)}}
+@keyframes reveal{to{opacity:1}}
+.hero-desc{
+  color:var(--muted);font-size:1.05rem;line-height:1.8;
+  max-width:460px;margin-bottom:3rem;
+  opacity:0;animation:reveal 1s 2.5s ease both;
+}
+.hero-ctas{
+  display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;
+  opacity:0;animation:reveal 1s 2.7s ease both;
+}
+.btn-grad{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--grad);color:#fff;
+  padding:.95rem 2.4rem;border-radius:6px;
+  text-decoration:none;font-weight:600;font-size:.88rem;
+  position:relative;overflow:hidden;
+  transition:transform .3s,box-shadow .3s;
+}
+.btn-grad::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.btn-grad:hover{transform:translateY(-3px);box-shadow:0 20px 50px rgba(108,99,255,.35)}
+.btn-grad:hover::before{opacity:1}
+.btn-line{
+  display:inline-flex;align-items:center;gap:.5rem;
+  color:var(--muted);text-decoration:none;font-size:.88rem;
+  font-weight:500;transition:color .2s,gap .2s;
+}
+.btn-line:hover{color:var(--text);gap:.8rem}
+.hero-stats{
+  display:flex;gap:4rem;margin-top:5rem;padding-top:3.5rem;
+  border-top:1px solid var(--border);
+  opacity:0;animation:reveal 1s 3s ease both;
+}
+.hstat-n{
+  font-size:2.8rem;font-weight:700;
+  letter-spacing:-.04em;line-height:1;
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+}
+.hstat-l{font-size:.78rem;color:var(--muted);margin-top:.4rem}
+
+/* ── MARQUEE ── */
+.marquee-band{
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:1.4rem 0;overflow:hidden;
+  background:var(--surface);position:relative;z-index:2;
+}
+.mq-track{
+  display:flex;gap:4rem;width:max-content;
+  animation:mq 30s linear infinite;
+}
+.mq-track2{
+  animation-direction:reverse;animation-duration:24s;
+  margin-top:.6rem;
+}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mq-item{
+  display:flex;align-items:center;gap:1.2rem;
+  white-space:nowrap;font-family:'Space Mono',monospace;
+  font-size:.72rem;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;
+}
+.mq-item::after{content:'◆';font-size:.45rem;color:var(--violet);opacity:.6}
+
+/* ── SECTION SHARED ── */
+.s-num{
+  font-family:'Space Mono',monospace;font-size:.7rem;
+  color:var(--violet);letter-spacing:.2em;margin-bottom:1.2rem;
+}
+.s-h2{
+  font-size:clamp(2rem,4vw,3.2rem);font-weight:700;
+  letter-spacing:-.03em;line-height:1.1;
+}
+.s-h2 .g{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.s-sub{color:var(--muted);font-size:.95rem;line-height:1.8;max-width:500px;margin-top:1rem}
+
+/* ── SERVICES ── */
+.services{padding:9rem 5rem;max-width:1380px;margin:0 auto}
+.svc-head{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:5rem}
+.svc-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1.5rem;
+}
+.svc-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:2.5rem;
+  position:relative;overflow:hidden;
+  cursor:default;
+  transition:transform .4s cubic-bezier(.4,0,.2,1),border-color .4s,box-shadow .4s;
+}
+.svc-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(108,99,255,.12), transparent 70%);
+  opacity:0;transition:opacity .4s;pointer-events:none;
+}
+.svc-card:hover::before{opacity:1}
+.svc-card:hover{
+  transform:translateY(-8px);
+  border-color:var(--border-accent);
+  box-shadow:0 30px 80px rgba(0,0,0,.4),0 0 0 1px rgba(108,99,255,.12);
+}
+.svc-icon-wrap{
+  width:52px;height:52px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(255,101,132,.08));
+  border:1px solid rgba(108,99,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin-bottom:1.8rem;
+  transition:transform .4s,background .4s;
+}
+.svc-card:hover .svc-icon-wrap{transform:scale(1.1) rotate(6deg);background:linear-gradient(135deg,rgba(108,99,255,.25),rgba(255,101,132,.15))}
+.svc-n{
+  font-family:'Space Mono',monospace;font-size:.65rem;
+  color:rgba(108,99,255,.5);letter-spacing:.1em;margin-bottom:.8rem;
+}
+.svc-title{font-size:1.1rem;font-weight:700;margin-bottom:.9rem;letter-spacing:-.01em}
+.svc-desc{font-size:.84rem;color:var(--muted);line-height:1.75}
+.svc-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.6rem}
+.stag{
+  font-size:.66rem;padding:.25rem .65rem;
+  border:1px solid var(--border);border-radius:3px;
+  color:var(--dim);font-family:'Space Mono',monospace;
+  transition:border-color .2s,color .2s;
+}
+.svc-card:hover .stag{border-color:rgba(108,99,255,.25);color:var(--muted)}
+.svc-arrow{
+  position:absolute;top:2rem;right:2rem;
+  width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;color:var(--dim);
+  transform:rotate(45deg) scale(0);
+  transition:all .35s cubic-bezier(.4,0,.2,1);
+}
+.svc-card:hover .svc-arrow{transform:rotate(0deg) scale(1);color:var(--violet);border-color:var(--border-accent)}
+
+/* ── WORK ── */
+.work{padding:9rem 5rem;background:var(--surface)}
+.work-inner{max-width:1380px;margin:0 auto}
+.work-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:4rem;
+}
+.see-all{
+  color:var(--violet);text-decoration:none;
+  font-size:.82rem;font-weight:600;font-family:'Space Mono',monospace;
+  display:flex;align-items:center;gap:.5rem;
+  transition:gap .2s;
+}
+.see-all:hover{gap:.9rem}
+.work-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  grid-auto-rows:320px;
+  gap:1.5rem;
+}
+.wcard{
+  border-radius:12px;overflow:hidden;
+  position:relative;cursor:pointer;
+  border:1px solid var(--border);
+  background:var(--card);
+}
+.wcard:nth-child(1){grid-column:span 7}
+.wcard:nth-child(2){grid-column:span 5}
+.wcard:nth-child(3){grid-column:span 4}
+.wcard:nth-child(4){grid-column:span 8}
+.wcard img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .8s cubic-bezier(.4,0,.2,1),filter .5s;
+  filter:brightness(.75) saturate(.9);
+}
+.wcard:hover img{transform:scale(1.07);filter:brightness(.9) saturate(1.1)}
+.wcard-ov{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(7,7,13,.95) 0%,rgba(7,7,13,.2) 60%,transparent 100%);
+  padding:2rem;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  transform:translateY(8px);opacity:0;
+  transition:opacity .4s,transform .4s;
+}
+.wcard:hover .wcard-ov{opacity:1;transform:translateY(0)}
+.wcard-cat{
+  font-family:'Space Mono',monospace;font-size:.66rem;
+  color:var(--violet);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem;
+}
+.wcard-title{font-size:1.2rem;font-weight:700;margin-bottom:.3rem;letter-spacing:-.01em}
+.wcard-sub{font-size:.8rem;color:var(--muted)}
+.wcard-badge{
+  position:absolute;top:1.5rem;right:1.5rem;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;
+  transform:scale(0) rotate(-45deg);
+  transition:all .4s cubic-bezier(.4,0,.2,1);
+}
+.wcard:hover .wcard-badge{transform:scale(1) rotate(0)}
+
+/* WORK HOVER TILT (JS) */
+.wcard{transform-style:preserve-3d;will-change:transform}
+
+/* ── NUMBERS ── */
+.numbers{
+  padding:7rem 5rem;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  max-width:100%;
+}
+.num-item{
+  padding:4rem 3rem;text-align:center;
+  border-right:1px solid var(--border);
+  position:relative;overflow:hidden;
+  transition:background .4s;
+}
+.num-item:last-child{border-right:none}
+.num-item::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at center,rgba(108,99,255,.08),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.num-item:hover{background:var(--surface)}
+.num-item:hover::after{opacity:1}
+.num-val{
+  font-size:3.5rem;font-weight:700;letter-spacing:-.04em;
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;
+}
+.num-lbl{font-size:.78rem;color:var(--muted);margin-top:.6rem;font-weight:400}
+
+/* ── PROCESS CAROUSEL ── */
+.process{padding:9rem 5rem;max-width:1380px;margin:0 auto}
+.proc-carousel-wrap{max-width:900px;margin:3.5rem auto 0;display:flex;flex-direction:column;gap:2rem}
+.proc-card{
+  border-radius:20px;overflow:hidden;
+  border:1px solid var(--border);background:var(--card);
+  position:relative;
+}
+.proc-card-body{display:grid;grid-template-columns:1fr 1fr;min-height:400px}
+.proc-card-left{
+  padding:3rem 2.5rem;display:flex;flex-direction:column;
+  justify-content:center;z-index:2;position:relative;
+}
+.proc-step-label{
+  font-family:'Space Mono',monospace;font-size:.64rem;
+  color:var(--violet);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.8rem;
+  opacity:0;transform:translateX(-10px);
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1);
+}
+.proc-card-title{
+  font-size:clamp(1.3rem,2.8vw,1.85rem);font-weight:700;
+  letter-spacing:-.03em;line-height:1.1;margin-bottom:.9rem;
+  opacity:0;transform:translateX(-10px);
+  transition:opacity .4s .07s cubic-bezier(.4,0,.2,1),transform .4s .07s cubic-bezier(.4,0,.2,1);
+}
+.proc-card-desc{
+  font-size:.88rem;color:var(--muted);line-height:1.8;
+  opacity:0;transform:translateX(-10px);
+  transition:opacity .4s .14s cubic-bezier(.4,0,.2,1),transform .4s .14s cubic-bezier(.4,0,.2,1);
+}
+.proc-card.on .proc-step-label,.proc-card.on .proc-card-title,.proc-card.on .proc-card-desc{opacity:1;transform:translateX(0)}
+.proc-card-right{position:relative;overflow:hidden;border-radius:0 20px 20px 0}
+.proc-card-right::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to right,var(--card) 0%,transparent 50%);
+  pointer-events:none;
+}
+.proc-img{
+  position:absolute;inset:0;
+  opacity:0;transform:scale(1.04);
+  transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1);
+}
+.proc-img.on{opacity:1;transform:scale(1)}
+.proc-img img{width:100%;height:100%;object-fit:cover;filter:brightness(.6) saturate(.75)}
+.proc-progress-bar{position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(255,255,255,.04)}
+.proc-progress-fill{height:100%;background:var(--grad);width:0%;transition:width linear}
+.proc-nav{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.proc-nav-btn{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.5rem 1rem;border-radius:20px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);font-size:.76rem;font-weight:500;
+  font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:all .3s;
+}
+.proc-nav-btn:hover:not(.on){border-color:var(--border-accent);color:var(--text)}
+.proc-nav-btn.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.proc-nav-num{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;font-size:.62rem;
+  background:rgba(255,255,255,.15);
+}
+
+/* ── TESTIMONIALS 3D MARQUEE ── */
+.testis{padding:9rem 5rem;background:var(--surface)}
+.testis-inner{max-width:1380px;margin:0 auto}
+.testis-head{text-align:center;margin-bottom:4rem}
+.testi-3d-wrap{
+  position:relative;height:500px;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.testi-3d-inner{
+  display:flex;flex-direction:row;align-items:flex-start;gap:1rem;
+  transform:translateX(-80px) translateY(0) translateZ(-80px) rotateX(20deg) rotateY(-10deg) rotateZ(20deg);
+}
+.testi-col{flex:none;width:210px}
+.testi-col-inner{
+  display:flex;flex-direction:column;gap:.9rem;
+  animation:tmq var(--dur,22s) linear infinite;
+  will-change:transform;
+}
+.testi-col-inner.rev{animation-direction:reverse}
+.testi-3d-wrap:hover .testi-col-inner{animation-play-state:paused}
+@keyframes tmq{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.tcard-mini{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:1.1rem;flex-shrink:0;
+  transition:border-color .25s;
+}
+.tcard-mini:hover{border-color:var(--border-accent)}
+.tcard-mini-top{display:flex;align-items:center;gap:.6rem;margin-bottom:.65rem}
+.tcard-mini-av{
+  width:34px;height:34px;border-radius:50%;
+  object-fit:cover;border:1.5px solid rgba(108,99,255,.2);flex-shrink:0;
+}
+.tcard-mini-name{font-size:.78rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.tcard-mini-handle{font-size:.67rem;color:var(--muted)}
+.tcard-mini-body{font-size:.78rem;color:rgba(238,238,245,.5);line-height:1.62}
+/* gradient fades */
+.testi-fade-t,.testi-fade-b,.testi-fade-l,.testi-fade-r{position:absolute;z-index:2;pointer-events:none}
+.testi-fade-t{inset-x:0;top:0;height:30%;background:linear-gradient(to bottom,var(--surface),transparent)}
+.testi-fade-b{inset-x:0;bottom:0;height:30%;background:linear-gradient(to top,var(--surface),transparent)}
+.testi-fade-l{inset-y:0;left:0;width:18%;background:linear-gradient(to right,var(--surface),transparent)}
+.testi-fade-r{inset-y:0;right:0;width:18%;background:linear-gradient(to left,var(--surface),transparent)}
+
+/* ── PRICING ── */
+.pricing{padding:9rem 5rem;max-width:1380px;margin:0 auto}
+.pricing-head{text-align:center;margin-bottom:5rem}
+.pricing-head .s-sub{margin:1rem auto 0}
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1.5rem;align-items:start;
+}
+.pcard{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:2.5rem;
+  transition:border-color .4s,transform .4s,box-shadow .4s;
+  position:relative;overflow:hidden;
+}
+.pcard::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at top center,rgba(108,99,255,.05),transparent 70%);
+  pointer-events:none;
+}
+.pcard:hover{border-color:var(--border-accent);box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.pcard.hot{
+  background:linear-gradient(170deg,rgba(108,99,255,.1),rgba(255,101,132,.05),var(--card));
+  border-color:rgba(108,99,255,.4);
+  transform:scale(1.04);
+  box-shadow:0 30px 80px rgba(108,99,255,.2);
+}
+.pcard.hot:hover{transform:scale(1.06)}
+.hot-pill{
+  position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  background:var(--grad);color:#fff;
+  font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:.35rem 1.2rem;border-radius:0 0 8px 8px;
+  white-space:nowrap;
+}
+.plan-name{
+  font-family:'Space Mono',monospace;font-size:.7rem;
+  color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:1rem;
+}
+.plan-price{
+  font-size:3rem;font-weight:700;letter-spacing:-.04em;line-height:1;
+  margin-bottom:.3rem;
+}
+.plan-price sup{font-size:1.2rem;vertical-align:super}
+.pcard.hot .plan-price{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.plan-period{font-size:.78rem;color:var(--muted);margin-bottom:2rem}
+.plan-div{height:1px;background:var(--border);margin-bottom:2rem}
+.plan-fts{list-style:none;margin-bottom:2.5rem}
+.plan-fts li{
+  font-size:.85rem;color:var(--muted);padding:.55rem 0;
+  display:flex;gap:.7rem;align-items:flex-start;
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.plan-fts li::before{content:'✓';color:var(--cyan);font-weight:700;flex-shrink:0;font-size:.8rem}
+.plan-fts li.off::before{content:'✕';color:rgba(255,255,255,.12)}
+.plan-fts li.off{color:rgba(238,238,245,.18)}
+.plan-btn{
+  display:block;width:100%;text-align:center;
+  padding:.9rem;border-radius:8px;font-weight:600;
+  font-size:.85rem;text-decoration:none;
+  border:1px solid var(--border);color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  transition:all .3s;cursor:pointer;background:transparent;
+}
+.plan-btn:hover{border-color:var(--violet);color:var(--violet)}
+.plan-btn.g{background:var(--grad);border:none;color:#fff}
+.plan-btn.g:hover{opacity:.85;transform:translateY(-2px)}
+
+/* ── TECH STACK ── */
+.stack{padding:5rem 5rem;border-top:1px solid var(--border)}
+.stack-inner{max-width:1380px;margin:0 auto}
+.stack-title{
+  font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--dim);text-align:center;margin-bottom:3rem;
+  font-family:'Space Mono',monospace;
+}
+.stack-logos{
+  display:flex;justify-content:center;align-items:center;
+  gap:3rem;flex-wrap:wrap;
+}
+.stack-logo{
+  font-family:'Space Mono',monospace;
+  font-size:.82rem;color:var(--dim);
+  letter-spacing:.1em;text-transform:uppercase;
+  transition:color .3s;padding:.5rem;
+}
+.stack-logo:hover{color:var(--violet)}
+
+/* ── CTA ── */
+.cta-section{
+  padding:10rem 5rem;
+  position:relative;overflow:hidden;
+  text-align:center;
+}
+.cta-orb{
+  position:absolute;width:900px;height:400px;
+  background:radial-gradient(ellipse,rgba(108,99,255,.12),transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.cta-inner{position:relative;max-width:720px;margin:0 auto}
+.cta-h{
+  font-size:clamp(2.5rem,6vw,5rem);font-weight:700;
+  letter-spacing:-.04em;line-height:1.05;margin-bottom:1.5rem;
+}
+.cta-sub-text{color:var(--muted);font-size:1rem;line-height:1.8;margin-bottom:3.5rem}
+.cta-form{
+  display:flex;max-width:500px;margin:0 auto;gap:.6rem;
+}
+.cta-input{
+  flex:1;background:var(--surface);
+  border:1px solid var(--border);color:var(--text);
+  padding:.95rem 1.2rem;border-radius:8px;
+  font-size:.9rem;font-family:'Space Grotesk',sans-serif;
+  outline:none;transition:border-color .3s;
+}
+.cta-input:focus{border-color:var(--violet)}
+.cta-input::placeholder{color:var(--muted)}
+.cta-submit{
+  background:var(--grad);color:#fff;border:none;
+  padding:.95rem 2rem;border-radius:8px;
+  font-weight:700;font-size:.88rem;
+  font-family:'Space Grotesk',sans-serif;
+  cursor:pointer;white-space:nowrap;
+  transition:opacity .3s,transform .3s;
+}
+.cta-submit:hover{opacity:.85;transform:translateY(-2px)}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--bg);
+  border-top:1px solid var(--border);
+  padding:0;position:relative;overflow:hidden;
+}
+.ft-grid-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(to right,rgba(108,99,255,.032) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(108,99,255,.032) 1px,transparent 1px);
+  background-size:4rem 4rem;
+  mask-image:radial-gradient(ellipse 70% 55% at 50% 0%,#000 55%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 0%,#000 55%,transparent 100%);
+}
+.ft-blob{
+  position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+  width:700px;height:280px;
+  background:radial-gradient(ellipse,rgba(108,99,255,.09),transparent 70%);
+  pointer-events:none;
+}
+.ft-inner{
+  max-width:1380px;margin:0 auto;
+  padding:5rem 5rem 4rem;
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;
+  gap:3rem;
+  border-bottom:1px solid var(--border);
+  position:relative;z-index:1;
+}
+.ft-logo{
+  font-family:'Space Mono',monospace;
+  font-size:1.1rem;color:var(--text);
+  display:flex;align-items:center;gap:.7rem;
+  margin-bottom:1.1rem;text-decoration:none;
+}
+.ft-logo-mark{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:transform .3s;
+}
+.ft-logo:hover .ft-logo-mark{transform:rotate(90deg)}
+.ft-logo-mark svg{width:18px;height:18px;fill:#fff}
+.ft-tagline{font-size:.83rem;color:var(--muted);line-height:1.75;margin-bottom:1.8rem;font-weight:300}
+.ft-socials{display:flex;gap:.5rem;flex-wrap:wrap}
+.ft-soc{
+  width:36px;height:36px;border-radius:9px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);text-decoration:none;transition:all .3s;
+}
+.ft-soc svg{width:15px;height:15px;fill:currentColor;flex-shrink:0}
+.ft-soc:hover{border-color:var(--violet);color:var(--violet);background:rgba(108,99,255,.1);box-shadow:0 4px 14px rgba(108,99,255,.2)}
+.ft-col-title{
+  font-family:'Space Mono',monospace;font-size:.62rem;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:1.4rem;
+}
+.ft-links{list-style:none}
+.ft-links li{margin-bottom:.65rem}
+.ft-links a{
+  text-decoration:none;color:var(--muted);
+  font-size:.84rem;font-weight:300;
+  display:flex;align-items:center;gap:.5rem;
+  transition:color .2s,padding-left .2s;
+}
+.ft-links a svg{width:14px;height:14px;fill:currentColor;opacity:.4;flex-shrink:0;transition:opacity .2s}
+.ft-links a:hover{color:var(--violet);padding-left:4px}
+.ft-links a:hover svg{opacity:.8}
+.ft-bottom{
+  max-width:1380px;margin:0 auto;padding:1.8rem 5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:1rem;position:relative;z-index:1;
+}
+.ft-copy{font-size:.73rem;color:var(--dim)}
+.ft-badge{
+  font-family:'Space Mono',monospace;font-size:.68rem;
+  color:var(--violet);border:1px solid rgba(108,99,255,.25);
+  padding:.3rem .8rem;border-radius:4px;
+}
+
+/* ── SCROLL REVEAL ── */
+.rv{opacity:0;transform:translateY(44px);transition:opacity .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1)}
+.rv-l{opacity:0;transform:translateX(-50px);transition:opacity .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1)}
+.rv-r{opacity:0;transform:translateX(50px);transition:opacity .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1)}
+.rv.on,.rv-l.on,.rv-r.on{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.18s}.d3{transition-delay:.26s}
+.d4{transition-delay:.34s}.d5{transition-delay:.42s}.d6{transition-delay:.5s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  nav,nav.solid{padding:1.2rem 2rem}
+  .nav-items{display:none}
+  .hero,.services,.work,.process,.testis,.pricing,.cta-section{padding-left:2rem;padding-right:2rem}
+  .hero-snippet{display:none}
+  .hero-h1{font-size:clamp(2.8rem,10vw,5rem)}
+  .svc-head{grid-template-columns:1fr}
+  .svc-grid{grid-template-columns:1fr}
+  .work-grid{grid-template-columns:1fr}
+  .wcard:nth-child(n){grid-column:span 1}
+  .numbers{grid-template-columns:repeat(2,1fr)}
+  .proc-card-body{grid-template-columns:1fr}
+  .proc-card-right{border-radius:0;min-height:220px;position:relative}
+  .testi-3d-inner{transform:none}
+  .testi-col:nth-child(n+3){display:none}
+  .pricing-grid{grid-template-columns:1fr}
+  .pcard.hot{transform:none}
+  .ft-inner{padding:3rem 2rem;grid-template-columns:1fr 1fr}
+  .ft-bottom{padding:1.5rem 2rem}
+  .stack{padding:3rem 2rem}
+}
+@media(max-width:640px){
+  .testis{padding:5rem 1.5rem}
+  .testi-col:nth-child(n+2){display:none}
+  .testi-3d-wrap{height:420px}
+  .proc-card-left{padding:2rem 1.5rem}
+  .proc-nav-btn .proc-nav-label{display:none}
+  .ft-inner{grid-template-columns:1fr}
+  .ft-bottom{flex-direction:column;align-items:flex-start}
+  .cta-form{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- NOISE -->
+<div class="noise"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">◆ <span>FLUX</span> Studio</div>
+  <div class="ld-bar-track"><div class="ld-bar"></div></div>
+  <div class="ld-num" id="ldNum">Inicijalizacija...</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cDot"></div>
+<div id="cRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">F</div>
+    FLUX
+  </a>
+  <ul class="nav-items">
+    <li><a href="#services">Usluge</a></li>
+    <li><a href="#work">Radovi</a></li>
+    <li><a href="#process">Proces</a></li>
+    <li><a href="#pricing">Cijene</a></li>
+    <li><a href="#cta" class="nav-btn">Kontakt</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="hero-grid"></div>
+
+  <!-- Floating code snippet -->
+  <div class="hero-snippet" id="heroSnippet">
+    <div class="snippet-bar"><span></span><span></span><span></span></div>
+    <span class="c-kw">const</span> <span class="c-fn">buildWebsite</span> = <span class="c-kw">async</span> () => {<br>
+    &nbsp;&nbsp;<span class="c-kw">const</span> design = <span class="c-kw">await</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="c-fn">createUI</span>({ <span class="c-str">'stunning'</span> });<br>
+    &nbsp;&nbsp;<span class="c-kw">const</span> code = <span class="c-fn">develop</span>(<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;design, { perf: <span class="c-str">'100'</span> }<br>
+    &nbsp;&nbsp;);<br>
+    &nbsp;&nbsp;<span class="c-cm">// ✓ Klijent je sretan</span><br>
+    &nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-str">'🚀 Live!'</span>;<br>
+    };
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-pill">Otvoreni za projekte · 2025</div>
+    <h1 class="hero-h1">
+      <span class="h1-line">Gradimo</span>
+      <span class="h1-line"><span class="h1-grad">digitalna iskustva</span></span>
+      <span class="h1-line">koja konvertiraju.</span>
+    </h1>
+    <p class="hero-desc">FLUX je boutique digitalna agencija specijalizirana za dizajn, razvoj i brendiranje digitalnih produkata — od startupa do globalnih brendova.</p>
+    <div class="hero-ctas">
+      <a href="#work" class="btn-grad">Pogledaj radove →</a>
+      <a href="#cta" class="btn-line">Razgovarajmo ↗</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hstat-n" data-count="83">0</div><div class="hstat-l">završenih projekata</div></div>
+      <div><div class="hstat-n" data-count="98">0</div><div class="hstat-l">zadovoljnih klijenata %</div></div>
+      <div><div class="hstat-n" data-count="5">0</div><div class="hstat-l">godina iskustva</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-band">
+  <div class="mq-track">
+    <span class="mq-item">Web dizajn</span><span class="mq-item">UI/UX</span><span class="mq-item">Branding</span>
+    <span class="mq-item">Next.js</span><span class="mq-item">E-commerce</span><span class="mq-item">Motion</span>
+    <span class="mq-item">SEO</span><span class="mq-item">React</span><span class="mq-item">Figma</span>
+    <span class="mq-item">Web dizajn</span><span class="mq-item">UI/UX</span><span class="mq-item">Branding</span>
+    <span class="mq-item">Next.js</span><span class="mq-item">E-commerce</span><span class="mq-item">Motion</span>
+    <span class="mq-item">SEO</span><span class="mq-item">React</span><span class="mq-item">Figma</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="svc-head">
+    <div class="rv">
+      <div class="s-num">// 01 — Usluge</div>
+      <h2 class="s-h2">Što <span class="g">gradimo</span><br>zajedno</h2>
+    </div>
+    <p class="s-sub rv d2">Nudimo kompletan set digitalnih usluga — od strategije i dizajna do razvoja i rasta. Sve pod jednim krovom, bez kompromisa.</p>
+  </div>
+  <div class="svc-grid">
+    <div class="svc-card rv d1"><div class="svc-arrow">↗</div><div class="svc-icon-wrap">🎨</div><div class="svc-n">01</div><div class="svc-title">UI/UX Design</div><p class="svc-desc">Dizajniramo sučelja koja korisnicima dolaze prirodno — wireframe, prototyp i pixel-perfect predaja razvojnom timu.</p><div class="svc-tags"><span class="stag">Figma</span><span class="stag">Research</span><span class="stag">Prototyping</span></div></div>
+    <div class="svc-card rv d2"><div class="svc-arrow">↗</div><div class="svc-icon-wrap">💻</div><div class="svc-n">02</div><div class="svc-title">Web Razvoj</div><p class="svc-desc">Brze, sigurne i SEO-optimizirane web stranice i aplikacije. React, Next.js i suvremeni tech stack po izboru.</p><div class="svc-tags"><span class="stag">React</span><span class="stag">Next.js</span><span class="stag">TypeScript</span></div></div>
+    <div class="svc-card rv d3"><div class="svc-arrow">↗</div><div class="svc-icon-wrap">✦</div><div class="svc-n">03</div><div class="svc-title">Brand Identity</div><p class="svc-desc">Logo, boje, tipografija i ton glasa koji čine vaš brend prepoznatljivim i dosljednim na svim kanalima.</p><div class="svc-tags"><span class="stag">Logo</span><span class="stag">Brand guide</span><span class="stag">Identity</span></div></div>
+    <div class="svc-card rv d1"><div class="svc-arrow">↗</div><div class="svc-icon-wrap">🛍️</div><div class="svc-n">04</div><div class="svc-title">E-commerce</div><p class="svc-desc">Online prodavaonice optimizirane za konverzije — od arhitekture do checkout iskustva. Shopify, WooCommerce ili custom.</p><div class="svc-tags"><span class="stag">Shopify</span><span class="stag">WooCommerce</span><span class="stag">CRO</span></div></div>
+    <div class="svc-card rv d2"><div class="svc-arrow">↗</div><div class="svc-icon-wrap">📈</div><div class="svc-n">05</div><div class="svc-title">Growth & SEO</div><p class="svc-desc">Tehničke SEO optimizacije, content strategija i analytics koji vam daju jasan uvid u to što donosi rezultate.</p><div class="svc-tags"><span class="stag">SEO</span><span class="stag">Analytics</span><span class="stag">CWV</span></div></div>
+    <div class="svc-card rv d3"><div class="svc-arrow">↗</div><div class="svc-icon-wrap">⚡</div><div class="svc-n">06</div><div class="svc-title">Maintenance</div><p class="svc-desc">Hosting, sigurnost, ažuriranja i optimizacija brzine. Vaša stranica uvijek radi besprijekorno.</p><div class="svc-tags"><span class="stag">Vercel</span><span class="stag">Cloudflare</span><span class="stag">CI/CD</span></div></div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section class="work" id="work">
+  <div class="work-inner">
+    <div class="work-head rv">
+      <div>
+        <div class="s-num">// 02 — Radovi</div>
+        <h2 class="s-h2">Odabrani <span class="g">projekti</span></h2>
+      </div>
+      <a href="#" class="see-all">Svi projekti →</a>
+    </div>
+    <div class="work-grid">
+      <div class="wcard rv d1" id="wc1">
+        <img src="https://images.unsplash.com/photo-1618788372246-79faff0c3742?w=1200&q=80" alt="Fashion"/>
+        <div class="wcard-ov">
+          <div class="wcard-cat">E-commerce · Brand Identity</div>
+          <div class="wcard-title">Moda&amp;Co — Cijeli brand ekosustav</div>
+          <div class="wcard-sub">Shopify + vizualni identitet + kampanja</div>
+        </div>
+        <div class="wcard-badge">↗</div>
+      </div>
+      <div class="wcard rv d2" id="wc2">
+        <img src="https://images.unsplash.com/photo-1559028012-481c04fa702d?w=800&q=80" alt="SaaS"/>
+        <div class="wcard-ov">
+          <div class="wcard-cat">UI/UX · Web App</div>
+          <div class="wcard-title">DataFlow — SaaS dashboard</div>
+          <div class="wcard-sub">Complex data visualization · React</div>
+        </div>
+        <div class="wcard-badge">↗</div>
+      </div>
+      <div class="wcard rv d3" id="wc3">
+        <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=800&q=80" alt="Agency"/>
+        <div class="wcard-ov">
+          <div class="wcard-cat">Web dizajn · Development</div>
+          <div class="wcard-title">Studio Novak — Arhitektura</div>
+          <div class="wcard-sub">Portfolio site · GSAP animacije</div>
+        </div>
+        <div class="wcard-badge">↗</div>
+      </div>
+      <div class="wcard rv d4" id="wc4">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=80" alt="Analytics"/>
+        <div class="wcard-ov">
+          <div class="wcard-cat">Branding · Web · Motion</div>
+          <div class="wcard-title">Pulse Analytics — Kompletan rebranding</div>
+          <div class="wcard-sub">Brand strategy · Web · Motion design</div>
+        </div>
+        <div class="wcard-badge">↗</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<div class="numbers">
+  <div class="num-item rv d1"><div class="num-val" data-count="83">0</div><div class="num-lbl">Završenih projekata</div></div>
+  <div class="num-item rv d2"><div class="num-val" data-count="47">0</div><div class="num-lbl">Zadovoljnih klijenata</div></div>
+  <div class="num-item rv d3"><div class="num-val">3×</div><div class="num-lbl">Prosječni ROI klijenata</div></div>
+  <div class="num-item rv d4"><div class="num-val" data-count="99">0</div><div class="num-lbl">Uptime garancija %</div></div>
+</div>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="rv">
+    <div class="s-num">// 03 — Proces</div>
+    <h2 class="s-h2">Kako <span class="g">radimo</span></h2>
+  </div>
+  <div class="proc-carousel-wrap">
+    <div class="proc-card" id="procCard">
+      <div class="proc-card-body">
+        <div class="proc-card-left">
+          <div class="proc-step-label" id="procStepLabel"></div>
+          <div class="proc-card-title" id="procCardTitle"></div>
+          <div class="proc-card-desc" id="procCardDesc"></div>
+        </div>
+        <div class="proc-card-right" id="procCardRight"></div>
+      </div>
+      <div class="proc-progress-bar"><div class="proc-progress-fill" id="procProgress"></div></div>
+    </div>
+    <div class="proc-nav" id="procNav"></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testis" id="testimonials">
+  <div class="testis-inner">
+    <div class="testis-head rv">
+      <div class="s-num">// 04 — Testimoniali</div>
+      <h2 class="s-h2">Što kažu <span class="g">klijenti</span></h2>
+    </div>
+    <div class="testi-3d-wrap">
+      <div class="testi-3d-inner" id="testi3dInner"></div>
+      <div class="testi-fade-t"></div>
+      <div class="testi-fade-b"></div>
+      <div class="testi-fade-l"></div>
+      <div class="testi-fade-r"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-head rv">
+    <div class="s-num">// 05 — Cijene</div>
+    <h2 class="s-h2">Transparentne <span class="g">cijene</span></h2>
+    <p class="s-sub">Bez skrivenih troškova. Odaberite paket koji odgovara vašim potrebama ili nam se javite za prilagođenu ponudu.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="pcard rv d1">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>€</sup>890</div>
+      <div class="plan-period">jednokratno · do 3 tjedna</div>
+      <div class="plan-div"></div>
+      <ul class="plan-fts">
+        <li>Landing page (do 5 sekcija)</li>
+        <li>Responzivni dizajn</li>
+        <li>Kontakt forma + integracija</li>
+        <li>Osnovna SEO optimizacija</li>
+        <li>Google Analytics setup</li>
+        <li class="off">CMS sustav</li>
+        <li class="off">E-commerce modul</li>
+      </ul>
+      <button class="plan-btn" onclick="handlePlan(this)">Počnimo →</button>
+    </div>
+    <div class="pcard hot rv d2">
+      <div class="hot-pill">Najpopularnije</div>
+      <div class="plan-name">Professional</div>
+      <div class="plan-price"><sup>€</sup>2.490</div>
+      <div class="plan-period">jednokratno · do 6 tjedana</div>
+      <div class="plan-div"></div>
+      <ul class="plan-fts">
+        <li>Do 12 stranica + blog</li>
+        <li>Custom UI/UX dizajn u Figmi</li>
+        <li>CMS sustav (Sanity/WordPress)</li>
+        <li>Naprednija SEO optimizacija</li>
+        <li>Animacije i micro-interakcije</li>
+        <li>3 tjedna revizija post-launch</li>
+        <li class="off">E-commerce modul</li>
+      </ul>
+      <button class="plan-btn g" onclick="handlePlan(this)">Počnimo →</button>
+    </div>
+    <div class="pcard rv d3">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price">Custom</div>
+      <div class="plan-period">po dogovoru · timeline fleksibilan</div>
+      <div class="plan-div"></div>
+      <ul class="plan-fts">
+        <li>Neograničen opseg projekta</li>
+        <li>Kompletan brand identity</li>
+        <li>E-commerce + custom integracije</li>
+        <li>Custom web aplikacija / SaaS</li>
+        <li>Dedicated project manager</li>
+        <li>Priority support 24/7</li>
+        <li>Dugoročno partnerstvo</li>
+      </ul>
+      <button class="plan-btn" onclick="handlePlan(this)">Kontaktirajte nas →</button>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<div class="stack">
+  <div class="stack-inner">
+    <div class="stack-title">Tehnologije koje koristimo</div>
+    <div class="stack-logos">
+      <span class="stack-logo">React</span>
+      <span class="stack-logo">Next.js</span>
+      <span class="stack-logo">TypeScript</span>
+      <span class="stack-logo">Figma</span>
+      <span class="stack-logo">Tailwind</span>
+      <span class="stack-logo">Vercel</span>
+      <span class="stack-logo">Sanity</span>
+      <span class="stack-logo">Shopify</span>
+      <span class="stack-logo">Framer</span>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-orb"></div>
+  <div class="cta-inner rv">
+    <div class="s-num" style="text-align:center">// 06 — Kontakt</div>
+    <h2 class="cta-h">Spremi za<br><span class="h1-grad">sljedeći level?</span></h2>
+    <p class="cta-sub-text">Ostavite email i javit ćemo se unutar 24 sata za besplatnu konzultaciju. Bez obveza, bez prodajnih trikova — samo direktan razgovor o vašem projektu.</p>
+    <div class="cta-form">
+      <input class="cta-input" type="email" id="ctaInp" placeholder="vas@email.hr"/>
+      <button class="cta-submit" onclick="handleCTA()">Pišite nam</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-grid-bg"></div>
+  <div class="ft-blob"></div>
+  <div class="ft-inner">
+    <div>
+      <a href="#" class="ft-logo">
+        <div class="ft-logo-mark">
+          <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        FLUX Studio
+      </a>
+      <p class="ft-tagline">Boutique digitalna agencija iz Zagreba. Gradimo digitalna iskustva koja konvertiraju, rastu i ostaju u sjećanju.</p>
+      <div class="ft-socials">
+        <a href="#" class="ft-soc" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+        <a href="#" class="ft-soc" aria-label="Twitter / X">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.713 5.89zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" class="ft-soc" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <a href="#" class="ft-soc" aria-label="GitHub">
+          <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </a>
+        <a href="#" class="ft-soc" aria-label="Behance">
+          <svg viewBox="0 0 24 24"><path d="M22 7h-7v-2h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-3.074 0-5.564-1.729-5.564-5.675 0-3.91 2.325-5.92 5.466-5.92 3.082 0 4.964 1.782 5.375 4.426.078.506.109 1.188.095 2.14H15.97c.13 3.211 3.483 3.312 4.588 2.029H23.7zM15.828 13h4.967c-.069-1.786-.93-2.535-2.414-2.535-1.559 0-2.415.754-2.553 2.535zM1.726 12.806H5.46c1.345 0 2.244-.542 2.244-1.845 0-1.302-.9-1.872-2.259-1.872H1.726v3.717zm0 5.194H5.88c1.557 0 2.638-.554 2.638-1.952 0-1.427-1.01-2.048-2.638-2.048H1.726V18z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div>
+      <div class="ft-col-title">Usluge</div>
+      <ul class="ft-links">
+        <li><a href="#services">UI/UX Design</a></li>
+        <li><a href="#services">Web Razvoj</a></li>
+        <li><a href="#services">Brand Identity</a></li>
+        <li><a href="#services">E-commerce</a></li>
+        <li><a href="#services">Growth &amp; SEO</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-title">Kompanija</div>
+      <ul class="ft-links">
+        <li><a href="#">O nama</a></li>
+        <li><a href="#work">Radovi</a></li>
+        <li><a href="#">Case Studies</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Karijere</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-title">Kontakt</div>
+      <ul class="ft-links">
+        <li><a href="#">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          Zagreb, Hrvatska
+        </a></li>
+        <li><a href="mailto:hello@fluxstudio.hr">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          hello@fluxstudio.hr
+        </a></li>
+        <li><a href="tel:+38591123456">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          +385 91 123 4567
+        </a></li>
+        <li><a href="#">
+          <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+          Pon–Pet 9–18h
+        </a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <span class="ft-copy">© 2024 FLUX Studio d.o.o. · Sva prava pridržana.</span>
+    <span class="ft-badge">◆ Made with ❤️ in Zagreb</span>
+  </div>
+</footer>
+
+<script>
+// ── LOADER
+setTimeout(()=>{
+  document.getElementById('ldNum').textContent='Spreman!';
+  setTimeout(()=>document.getElementById('loader').classList.add('out'),400);
+  setTimeout(()=>document.getElementById('heroSnippet').classList.add('show'),1000);
+},1600);
+
+// ── CURSOR
+const dot=document.getElementById('cDot'),ring=document.getElementById('cRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function loop(){
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+  rx+=(mx-rx)*.13;ry+=(my-ry)*.13;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.svc-card,.wcard,.tcard,.pcard').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('big'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('big'));
+});
+document.querySelectorAll('h1,h2').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('text-mode'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('text-mode'));
+});
+
+// ── NAV
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>80));
+
+// ── SCROLL REVEAL
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')});
+},{threshold:.1});
+document.querySelectorAll('.rv,.rv-l,.rv-r').forEach(el=>ro.observe(el));
+
+// ── COUNTERS
+function counter(el){
+  const t=+el.dataset.count,s=t/60;let v=0;
+  const id=setInterval(()=>{
+    v=Math.min(v+s,t);el.textContent=Math.round(v)+(el.closest('.hstat-n')?'':'')||Math.round(v);
+    if(v>=t)clearInterval(id);
+  },25);
+}
+const co=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){counter(e.target);co.unobserve(e.target)}});
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+
+// ── SERVICE CARD SPOTLIGHT
+document.querySelectorAll('.svc-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',(e.clientX-r.left)/r.width*100+'%');
+    card.style.setProperty('--my',(e.clientY-r.top)/r.height*100+'%');
+  });
+});
+
+// ── WORK CARD TILT
+document.querySelectorAll('.wcard').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(1000px) rotateY(${x*8}deg) rotateX(${-y*8}deg) translateZ(10px)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='perspective(1000px) rotateY(0) rotateX(0) translateZ(0)';
+  });
+});
+
+// ── PLAN BUTTON
+function handlePlan(btn){
+  const prev=btn.textContent;
+  btn.textContent='Šaljemo poruku...';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='✓ Javit ćemo se!';
+    btn.style.background='#2d6a4f';btn.style.border='none';btn.style.color='#fff';
+    setTimeout(()=>{btn.textContent=prev;btn.style.background='';btn.style.color='';btn.style.border='';btn.disabled=false;},3500);
+  },1200);
+}
+
+// ── PROCESS CAROUSEL ─────────────────────────────────
+(function initProcCarousel(){
+  const steps=[
+    {name:'Step 1',title:'Discovery & Analiza',desc:'Slušamo, istražujemo i razumijemo vaš biznis, tržište i ciljanu publiku. Nema pretpostavki — samo provjerene činjenice i jasni zaključci.',img:'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=80'},
+    {name:'Step 2',title:'Strategija & Dizajn',desc:'Definiramo ciljeve, KPI-jeve i kreativni pravac. Dizajniramo sučelja u Figmi iterativno — svaki ekran validirat ćemo zajedno prije razvoja.',img:'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80'},
+    {name:'Step 3',title:'Razvoj & Implementacija',desc:'Gradimo uz redovite demos i check-inove. React, Next.js i moderan tech stack. Nikad nema iznenađenja na kraju sprinta — transparentnost je naš standard.',img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80'},
+    {name:'Step 4',title:'Launch & Rast',desc:'Objavljujemo, pratimo rezultate i kontinuirano optimiziramo za maksimalan povrat investicije. Vaš uspjeh nakon objave je naše pravo mjerilo.',img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80'},
+  ];
+  const card=document.getElementById('procCard');
+  const labelEl=document.getElementById('procStepLabel');
+  const titleEl=document.getElementById('procCardTitle');
+  const descEl=document.getElementById('procCardDesc');
+  const rightEl=document.getElementById('procCardRight');
+  const navEl=document.getElementById('procNav');
+  const progressEl=document.getElementById('procProgress');
+  if(!card)return;
+  const INTERVAL=5000;
+  let current=0,timer=null;
+
+  steps.forEach((s,i)=>{
+    const p=document.createElement('div');
+    p.className='proc-img'+(i===0?' on':'');
+    p.innerHTML=`<img src="${s.img}" alt="${s.title}" loading="${i===0?'eager':'lazy'}"/>`;
+    rightEl.appendChild(p);
+  });
+
+  steps.forEach((s,i)=>{
+    const btn=document.createElement('button');
+    btn.className='proc-nav-btn'+(i===0?' on':'');
+    btn.innerHTML=`<span class="proc-nav-num">${i+1}</span><span class="proc-nav-label">${s.name}</span>`;
+    btn.addEventListener('click',()=>goTo(i));
+    navEl.appendChild(btn);
+  });
+
+  function setStep(idx){
+    card.classList.remove('on');
+    document.querySelectorAll('.proc-img').forEach((p,i)=>p.classList.toggle('on',i===idx));
+    setTimeout(()=>{
+      labelEl.textContent=steps[idx].name;
+      titleEl.textContent=steps[idx].title;
+      descEl.textContent=steps[idx].desc;
+      card.classList.add('on');
+    },180);
+    navEl.querySelectorAll('.proc-nav-btn').forEach((b,i)=>b.classList.toggle('on',i===idx));
+    current=idx;
+  }
+
+  function startProgress(){
+    progressEl.style.transition='none';
+    progressEl.style.width='0%';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      progressEl.style.transition=`width ${INTERVAL}ms linear`;
+      progressEl.style.width='100%';
+    }));
+  }
+
+  function goTo(idx){
+    clearTimeout(timer);
+    setStep(idx);
+    startProgress();
+    timer=setTimeout(()=>goTo((idx+1)%steps.length),INTERVAL);
+  }
+
+  card.classList.add('on');
+  goTo(0);
+})();
+
+// ── 3D TESTIMONIALS ───────────────────────────────────
+(function buildTestis3D(){
+  const data=[
+    {name:'Ana Marković',handle:'@ana_m',country:'🇭🇷',img:'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=80&q=80',body:'FLUX je transformirao naš online biznis. Novi web shop donosi 3× više konverzija nego stari.'},
+    {name:'Ivan Blažić',handle:'@ivan_b',country:'🇭🇷',img:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80',body:'Nikad nisam dobio ovaj nivo pažnje na detalje. Naš dashboard sada ima 40% manje churn.'},
+    {name:'Petra Novak',handle:'@petra_n',country:'🇭🇷',img:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80',body:'Rebranding je promijenio kako nas tržište percipira. Tri nova klijenta u prvom tjednu.'},
+    {name:'Marko Horvatić',handle:'@marko_h',country:'🇭🇷',img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80',body:'Izuzetno profesionalan tim koji razumije i biznis i tehnologiju. Jedva čekamo sljedeći projekt.'},
+    {name:'Maja Filipović',handle:'@maja_f',country:'🇭🇷',img:'https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=80&q=80',body:'Website je toliko brz i moderan da smo dobili komplimente od klijenata odmah po objavi.'},
+    {name:'Josip Vuković',handle:'@josip_v',country:'🇭🇷',img:'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=80&q=80',body:'Surađujemo već 2 godine. Svaki projekt isporučen na vrijeme, uvijek iznad očekivanja.'},
+    {name:'Renata Horvat',handle:'@renata_h',country:'🇭🇷',img:'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=80&q=80',body:'Komunikacija, kvaliteta i brzina — rijetko sve troje u jednoj agenciji. FLUX to ima.'},
+    {name:'Luka Perić',handle:'@luka_p',country:'🇭🇷',img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=80',body:'UX audit koji su napravili otkrio je problem koji smo imali 2 godine. Brzo i precizno.'},
+  ];
+  const container=document.getElementById('testi3dInner');
+  if(!container)return;
+  const cols=[
+    {items:[data[0],data[1],data[2]],dur:'22s',rev:false},
+    {items:[data[3],data[4],data[5]],dur:'18s',rev:true},
+    {items:[data[6],data[7],data[0]],dur:'26s',rev:false},
+    {items:[data[2],data[4],data[6]],dur:'20s',rev:true},
+  ];
+  cols.forEach(col=>{
+    const colEl=document.createElement('div');
+    colEl.className='testi-col';
+    const inner=document.createElement('div');
+    inner.className='testi-col-inner'+(col.rev?' rev':'');
+    inner.style.setProperty('--dur',col.dur);
+    [0,1].forEach(()=>{
+      col.items.forEach(t=>{
+        const card=document.createElement('div');
+        card.className='tcard-mini';
+        card.innerHTML=`<div class="tcard-mini-top">
+          <img class="tcard-mini-av" src="${t.img}" alt="${t.name}" loading="lazy"/>
+          <div><div class="tcard-mini-name">${t.name} <span>${t.country}</span></div>
+          <div class="tcard-mini-handle">${t.handle}</div></div>
+        </div>
+        <div class="tcard-mini-body">${t.body}</div>`;
+        inner.appendChild(card);
+      });
+    });
+    colEl.appendChild(inner);
+    container.appendChild(colEl);
+  });
+})();
+
+// ── CTA FORM
+function handleCTA(){
+  const inp=document.getElementById('ctaInp'),btn=document.querySelector('.cta-submit');
+  if(!inp.value){inp.style.borderColor='var(--pink)';inp.focus();return;}
+  inp.style.borderColor='';btn.textContent='Šaljemo...';
+  setTimeout(()=>{
+    btn.textContent='✓ Hvala!';
+    btn.style.background='linear-gradient(135deg,#2d6a4f,#40916c)';
+    setTimeout(()=>{btn.textContent='Pišite nam';btn.style.background='';inp.value=''},3000);
+  },1000);
+}
+</script>
+</body>
+</html>
