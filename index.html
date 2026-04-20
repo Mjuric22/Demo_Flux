@@ -47,6 +47,7 @@ body{
 }
 #cRing.big{width:70px;height:70px;background:rgba(108,99,255,0.06);border-color:var(--violet)}
 #cRing.text-mode{width:100px;height:100px;background:rgba(108,99,255,0.05);border-color:rgba(108,99,255,0.3)}
+@media(pointer:coarse){#cDot,#cRing{display:none!important}}
 
 /* ── LOADER ── */
 #loader{
@@ -510,7 +511,7 @@ nav.solid{
   transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1);
 }
 .proc-img.on{opacity:1;transform:scale(1)}
-.proc-img img{width:100%;height:100%;object-fit:cover;filter:brightness(.6) saturate(.75)}
+.proc-img img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:brightness(.6) saturate(.75)}
 .proc-progress-bar{position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(255,255,255,.04)}
 .proc-progress-fill{height:100%;background:var(--grad);width:0%;transition:width linear}
 .proc-nav{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap}
@@ -800,7 +801,8 @@ footer{
   .svc-grid{grid-template-columns:1fr}
   .work-grid{grid-template-columns:1fr}
   .wcard:nth-child(n){grid-column:span 1}
-  .numbers{grid-template-columns:repeat(2,1fr)}
+  .numbers{grid-template-columns:repeat(2,1fr);padding:4rem 2rem}
+  .num-item{padding:2.5rem 1.5rem}
   .proc-card-body{grid-template-columns:1fr}
   .proc-card-right{border-radius:0;min-height:220px;position:relative}
   .testi-3d-inner{transform:none}
